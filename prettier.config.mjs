@@ -12,11 +12,11 @@ const prettierConfig = {
      * Ensure tests use the local plugin implementation from this repo rather than any
      * globally-installed or parent-folder copies.
      */
-    plugins: basePrettierConfig.plugins.map((plugin) =>
-        plugin === 'prettier-plugin-multiline-arrays'
+    plugins: basePrettierConfig.plugins.map((plugin) => {
+        return plugin === 'prettier-plugin-multiline-arrays'
             ? new URL('./dist/index.js', import.meta.url).href
-            : plugin,
-    ),
+            : plugin;
+    }),
     multilineArraysWrapThreshold: -1,
 };
 

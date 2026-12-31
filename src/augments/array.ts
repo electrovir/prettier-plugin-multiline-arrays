@@ -15,10 +15,10 @@ export function extractTextBetweenRanges(
                 `When start and end are on the same line, the start column "${range.start.column}" must be less than the end column "${range.end.column}".`,
             );
         }
-        return input[range.start.line]?.slice(range.start.column + 1, range.end.column) ?? '';
+        return input[range.start.line]?.slice(range.start.column + 1, range.end.column) || '';
     }
 
-    let extractedText: string = input[range.start.line]?.slice(range.start.column + 1) ?? '';
+    let extractedText: string = input[range.start.line]?.slice(range.start.column + 1) || '';
 
     extractedText += '\n';
 
@@ -28,7 +28,7 @@ export function extractTextBetweenRanges(
         extractedText += '\n';
     }
 
-    extractedText += input[range.end.line]?.slice(0, range.end.column) ?? '';
+    extractedText += input[range.end.line]?.slice(0, range.end.column) || '';
 
     return extractedText;
 }

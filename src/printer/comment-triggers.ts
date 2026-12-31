@@ -224,7 +224,7 @@ function findAstNodesStartingOnLine({
 }>): Node[] {
     return collectAstNodes({
         input: rootNode,
-        shouldInclude: (node) => {
+        shouldInclude(node) {
             return node.loc?.start.line === lineNumber;
         },
     });
@@ -237,10 +237,10 @@ function findArrayLikeDescendantLines({
 }>): number[] {
     return collectAstNodes({
         input: rootNode,
-        shouldInclude: (node) => {
+        shouldInclude(node) {
             return isArrayLikeNode(node) && !!node.loc;
         },
-        shouldWalkChildren: (node, isRootNode) => {
+        shouldWalkChildren(node, isRootNode) {
             return isRootNode || !descendantBoundaryTypes.includes(node.type);
         },
     }).flatMap((node) => {
@@ -277,17 +277,11 @@ function collectAstNodes({
                 shouldWalkChildren,
             });
         });
-    } else if (!check.isObject(input)) {
-        return [];
-    } else if (seenInputs.has(input)) {
+    } else if (!isAstNode(input) || seenInputs.has(input)) {
         return [];
     }
 
     seenInputs.add(input);
-
-    if (!isAstNode(input)) {
-        return [];
-    }
 
     const matchingNode = shouldInclude(input, isRootNode)
         ? [
@@ -296,7 +290,7 @@ function collectAstNodes({
         : [];
     const childNodes = shouldWalkChildren(input, isRootNode)
         ? getObjectTypedKeys(input).flatMap((nodeKey) => {
-              if (ignoredAstChildKeys.includes(String(nodeKey))) {
+              if (ignoredAstChildKeys.includes(nodeKey)) {
                   return [];
               }
 
@@ -316,8 +310,8 @@ function collectAstNodes({
     ];
 }
 
-function isAstNode(input: object): input is Node {
-    return check.isObject(input) && check.isString(input.type);
+function isAstNode(input: unknown): input is Node {
+    return !check.isPrimitive(input) && check.hasKey(input, 'type') && check.isString(input.type);
 }
 
 function setResets(internalCommentTriggers: InternalCommentTriggers): void {
@@ -399,9 +393,9 @@ export function parseNextLineCounts({
         split[lastSplitIndex] = lastSplit.replace(/\]$/, '');
     }
 
-    const numbers = split.map((entry) =>
-        entry && !!entry.trim().match(/^\d+$/) ? Number(entry.trim()) : NaN,
-    );
+    const numbers = split.map((entry) => {
+        return entry && !!entry.trim().match(/^\d+$/) ? Number(entry.trim()) : NaN;
+    });
 
     const invalidNumbers = numbers
         .map((entry, index) => {

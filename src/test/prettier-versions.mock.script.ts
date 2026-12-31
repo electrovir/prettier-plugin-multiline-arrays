@@ -45,9 +45,6 @@ async function fetchPrettierV3MinorVersions(): Promise<string[]> {
                 values: '',
             }),
         }),
-        {
-            allowExtraKeys: true,
-        },
     );
     const oldestAllowedPublishTime = toTimestamp(
         calculateRelativeDate(getNowInUtcTimezone(), {
@@ -119,9 +116,6 @@ async function runPrettierTests() {
                             },
                         },
                     }),
-                    {
-                        allowExtraKeys: true,
-                    },
                 );
                 assert.strictEquals(
                     installed.dependencies.prettier.version,

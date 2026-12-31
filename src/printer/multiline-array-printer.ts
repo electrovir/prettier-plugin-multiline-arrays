@@ -1,4 +1,4 @@
-import {assertWrap} from '@augment-vir/assert';
+import {assertWrap, check} from '@augment-vir/assert';
 import {type Node} from 'estree';
 import {type AstPath, type Doc, type ParserOptions, type Printer} from 'prettier';
 import estreePluginModule from 'prettier/plugins/estree';
@@ -48,11 +48,12 @@ export function createMultilineArrayPrinter(basePrinter: Printer<Node>): Printer
 
             if (
                 (options.filepath as string | undefined)?.endsWith('package.json') &&
-                options.plugins.some(
-                    (plugin) =>
-                        typeof plugin === 'object' &&
-                        (plugin as {name?: string}).name?.includes('prettier-plugin-packagejson'),
-                )
+                options.plugins.some((plugin) => {
+                    return (
+                        !check.isString(plugin) &&
+                        (plugin as {name?: string}).name?.includes('prettier-plugin-packagejson')
+                    );
+                })
             ) {
                 return originalOutput;
             }

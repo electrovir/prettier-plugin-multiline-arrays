@@ -1,3 +1,4 @@
+import {check} from '@augment-vir/assert';
 import {type Comment} from 'estree';
 
 const ignoreTheseKeys = ['tokens'];
@@ -14,17 +15,16 @@ const commentTypes = [
 ] as const;
 
 function isMaybeComment(input: any): input is Comment {
-    return !(
-        !input ||
-        typeof input !== 'object' ||
-        !('type' in input) ||
-        !commentTypes.includes(input.type) ||
-        !('value' in input)
+    return (
+        !check.isPrimitive(input) &&
+        check.hasKey(input, 'type') &&
+        check.isIn(input.type, commentTypes) &&
+        check.hasKey(input, 'value')
     );
 }
 
 export function extractComments(node: any): Comment[] {
-    if (!node || typeof node !== 'object') {
+    if (check.isPrimitive(node)) {
         return [];
     }
     const comments: Comment[] = [];

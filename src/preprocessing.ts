@@ -1,3 +1,4 @@
+import {check} from '@augment-vir/assert';
 import {stringify, type SetOptional} from '@augment-vir/common';
 import {type Parser, type ParserOptions, type Plugin, type Printer} from 'prettier';
 import {createWrappedMultiTargetProxy} from 'proxy-vir';
@@ -26,14 +27,15 @@ function addMultilinePrinter(options: ActualParserOptions): void {
          * If the printer hasn't already been assigned in options, rearrange plugins so that ours
          * gets chosen.
          */
-        const plugins = options.plugins ?? [];
-        const firstMatchedPlugin = plugins.find(
-            (plugin): plugin is Plugin =>
+        const plugins = options.plugins || [];
+        const firstMatchedPlugin = plugins.find((plugin): plugin is Plugin => {
+            return (
                 typeof plugin !== 'string' &&
                 !(plugin instanceof URL) &&
                 !!plugin.printers &&
-                !!plugin.printers[astFormat],
-        );
+                !!plugin.printers[astFormat]
+            );
+        });
         if (!firstMatchedPlugin || typeof firstMatchedPlugin === 'string') {
             throw new Error(`Matched invalid first plugin: ${firstMatchedPlugin}`);
         }
@@ -61,7 +63,7 @@ function addMultilinePrinter(options: ActualParserOptions): void {
 function findPluginsByParserName(parserName: string, plugins: (Plugin | URL | string)[]): Plugin[] {
     return plugins.filter((plugin): plugin is Plugin => {
         return (
-            typeof plugin === 'object' &&
+            !check.isString(plugin) &&
             !(plugin instanceof URL) &&
             (plugin as {pluginMarker: any}).pluginMarker !== pluginMarker &&
             !!plugin.parsers?.[parserName]
@@ -76,7 +78,7 @@ export function wrapParser(originalParser: Parser, parserName: string) {
     });
 
     function multilineArraysPluginPreprocess(text: string, options: ActualParserOptions) {
-        const pluginsFromOptions = options.plugins ?? [];
+        const pluginsFromOptions = options.plugins || [];
         const pluginsWithRelevantParsers = findPluginsByParserName(parserName, pluginsFromOptions);
         pluginsWithRelevantParsers.forEach((plugin) => {
             const currentParser = plugin.parsers?.[parserName];

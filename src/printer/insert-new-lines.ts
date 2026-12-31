@@ -78,7 +78,7 @@ export function insertLinesIntoArray({
     walkDoc({
         startDoc: inputDoc,
         debug,
-        callback: (currentDoc, parentDocs, childIndex): boolean => {
+        callback(currentDoc, parentDocs, childIndex): boolean {
             const currentParent = parentDocs[0];
             const parentDoc = currentParent?.parent;
             if (typeof currentDoc === 'string' && currentDoc.trim() === '[') {
@@ -238,7 +238,7 @@ export function insertLinesIntoArray({
                     walkDoc({
                         startDoc: indentedContent,
                         debug,
-                        callback: (currentDoc, commaParents, commaChildIndex): boolean => {
+                        callback(currentDoc, commaParents, commaChildIndex): boolean {
                             finalLineBreakExists = false;
                             const innerCurrentParent = commaParents[0];
                             const innerCurrentParentDoc = innerCurrentParent?.parent;
@@ -306,13 +306,16 @@ export function insertLinesIntoArray({
                                         );
                                     }
                                     const closingIndex = innerCurrentParentDoc.findIndex(
-                                        (sibling) =>
-                                            typeof sibling === 'string' &&
-                                            sibling &&
-                                            isMatchingNestingSyntaxClose({
-                                                maybeClose: sibling,
-                                                openingSyntax: currentDoc,
-                                            }),
+                                        (sibling) => {
+                                            return (
+                                                typeof sibling === 'string' &&
+                                                sibling &&
+                                                isMatchingNestingSyntaxClose({
+                                                    maybeClose: sibling,
+                                                    openingSyntax: currentDoc,
+                                                })
+                                            );
+                                        },
                                     );
                                     if (closingIndex < 0) {
                                         throw new Error(
@@ -715,8 +718,8 @@ export function printWithMultilineArrays({
         );
 
         const lineCounts: number[] =
-            commentTriggers.nextLineCounts[currentLineNumber] ??
-            relevantSetLineCount ??
+            commentTriggers.nextLineCounts[currentLineNumber] ||
+            relevantSetLineCount ||
             parseNextLineCounts({
                 input: inputOptions.multilineArraysLinePattern,
                 nextOnly: false,
@@ -749,9 +752,8 @@ export function printWithMultilineArrays({
             });
         }
 
-        const manualWrap = includesCommentTrigger
-            ? false
-            : includesTrailingComma || includesLeadingNewline;
+        const manualWrap =
+            !includesCommentTrigger && (includesTrailingComma || includesLeadingNewline);
 
         const newDoc = insertLinesIntoArray({
             inputDoc: originalFormattedOutput,

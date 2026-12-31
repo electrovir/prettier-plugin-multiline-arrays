@@ -80,7 +80,7 @@ export function getPrettierOptionType(input: Values<MultilineArrayOptions>): Pre
 }
 
 export function fillInOptions<T extends object>(input: T | undefined): MultilineArrayOptions & T {
-    if (!input || typeof input !== 'object') {
+    if (!input) {
         return defaultMultilineArrayOptions as MultilineArrayOptions & T;
     }
     const newOptions: MultilineArrayOptions & T = {

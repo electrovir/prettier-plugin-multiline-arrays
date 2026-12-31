@@ -4,6 +4,7 @@ import {
     type PartialWithNullable,
     removeColor,
     removeNullishValues,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {it} from '@augment-vir/test';
 import {format as prettierFormat, type Options as PrettierOptions} from 'prettier';
@@ -25,7 +26,7 @@ async function runPrettierFormat({
         extension = extension.slice(1);
     }
 
-    const filepathOptions: Partial<Pick<PrettierOptions, 'filepath'>> = check.isString(
+    const filepathOptions: Partial<SelectFrom<PrettierOptions, {filepath: true}>> = check.isString(
         options.filepath,
     )
         ? {
@@ -89,7 +90,7 @@ export function runTests({
         async function testCallback() {
             try {
                 const inputCode = removeIndent(test.code);
-                const expected = removeIndent(test.expect ?? test.code);
+                const expected = removeIndent(test.expect || test.code);
                 const formatted = await runPrettierFormat({
                     code: inputCode,
                     extension,
