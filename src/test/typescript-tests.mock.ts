@@ -1620,6 +1620,35 @@ export const typescriptTests: MultilineArrayTest[] = [
         `,
     },
     {
+        it: 'drops a blank line in the middle of a string array line pattern row',
+        code: `
+            // ${nextLinePatternComment} 2
+            const a = [
+                'a',
+
+                'b', 'c', 'd',
+            ];
+        `,
+        expect: `
+            // ${nextLinePatternComment} 2
+            const a = [
+                'a', 'b',
+                'c', 'd',
+            ];
+        `,
+    },
+    {
+        it: 'keeps a blank line between string array line pattern rows',
+        code: `
+            // ${nextLinePatternComment} 2
+            const a = [
+                'a', 'b',
+
+                'c',
+            ];
+        `,
+    },
+    {
         it: 'original parser with single line object assignment',
         code: `
             const myVar: object = {a: 'where', b: 'everywhere'};

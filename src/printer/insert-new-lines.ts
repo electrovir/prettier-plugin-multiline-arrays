@@ -387,10 +387,9 @@ export function insertLinesIntoArray({
                                     /**
                                      * Prettier's `fill` (used for number arrays) separates elements
                                      * that have a blank line between them with `[hardline,
-                                     * hardline]`, which nests the line one level deeper than
-                                     * usual.
+                                     * hardline]`, which nests the line one level deeper than usual.
+                                     * The return type is annotated because this recurses.
                                      */
-                                    /** The return type is annotated because this recurses. */
                                     function isCommaSibling(
                                         maybe: doc.builders.Doc | undefined,
                                     ): boolean {
@@ -474,6 +473,23 @@ export function insertLinesIntoArray({
                                     } else {
                                         parentToMutate[siblingIndex] = ' ';
                                         columnCount++;
+                                        const nextSibling = parentToMutate[siblingIndex + 1];
+                                        if (
+                                            isDocCommand(nextSibling) &&
+                                            nextSibling.type === 'line' &&
+                                            nextSibling.soft
+                                        ) {
+                                            /**
+                                             * Arrays printed with `group` (like string arrays) mark
+                                             * a blank line with a `softline` after the `line`.
+                                             * Mid-row, it would split the row.
+                                             */
+                                            const nextSiblingIndex = siblingIndex + 1;
+                                            parentToMutate[nextSiblingIndex] = '';
+                                            undoMutations.push(() => {
+                                                parentToMutate[nextSiblingIndex] = nextSibling;
+                                            });
+                                        }
                                     }
                                     const commaSibling = maybeCommaSibling;
                                     undoMutations.push(() => {
