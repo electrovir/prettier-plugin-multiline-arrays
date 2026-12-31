@@ -54,6 +54,18 @@ function extractIndentDoc({
     return undefined;
 }
 
+/**
+ * Prettier's `fill` (used for number arrays) separates elements that have a blank line between them
+ * with `[hardline, hardline]`, which nests the line one level deeper than usual. The return type is
+ * annotated because this recurses.
+ */
+function isCommaSibling(maybe: Doc | undefined): boolean {
+    return (
+        (isDocCommand(maybe) && maybe.type === 'line') ||
+        (Array.isArray(maybe) && isCommaSibling(maybe[0]))
+    );
+}
+
 export function insertLinesIntoArray({
     inputDoc,
     manualWrap,
@@ -233,6 +245,7 @@ export function insertLinesIntoArray({
                 let arrayChildCount = 0;
 
                 let forceFinalLineBreakExists = false as boolean;
+                let hasBlankLine = false as boolean;
 
                 if (!finalLineBreakExists) {
                     walkDoc({
@@ -387,21 +400,6 @@ export function insertLinesIntoArray({
                                         );
                                     }
 
-                                    /**
-                                     * Prettier's `fill` (used for number arrays) separates elements
-                                     * that have a blank line between them with `[hardline,
-                                     * hardline]`, which nests the line one level deeper than usual.
-                                     * The return type is annotated because this recurses.
-                                     */
-                                    function isCommaSibling(
-                                        maybe: doc.builders.Doc | undefined,
-                                    ): boolean {
-                                        return (
-                                            (isDocCommand(maybe) && maybe.type === 'line') ||
-                                            (Array.isArray(maybe) && isCommaSibling(maybe[0]))
-                                        );
-                                    }
-
                                     while (
                                         !isCommaSibling(maybeCommaSibling) &&
                                         siblingIndex < parentToMutate.length
@@ -470,6 +468,7 @@ export function insertLinesIntoArray({
                                             parentToMutate = maybeCommaSibling;
                                             siblingIndex = 0;
                                             maybeCommaSibling = maybeCommaSibling[0];
+                                            hasBlankLine = true;
                                         }
                                         parentToMutate[siblingIndex] =
                                             doc.builders.hardlineWithoutBreakParent;
@@ -594,7 +593,17 @@ export function insertLinesIntoArray({
                     });
                 }
 
-                if (arrayChildCount < wrapThreshold && !lineCounts.length && !manualWrap) {
+                /**
+                 * Prettier always breaks a `fill` that contains a blank line, so undoing the
+                 * wrapping would leave its own row layout plus a trailing comma, which the next
+                 * format run reads as a manual wrap.
+                 */
+                if (
+                    arrayChildCount < wrapThreshold &&
+                    !lineCounts.length &&
+                    !manualWrap &&
+                    !hasBlankLine
+                ) {
                     undoAllMutations();
                 }
 

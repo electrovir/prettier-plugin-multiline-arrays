@@ -1589,6 +1589,23 @@ export const typescriptTests: MultilineArrayTest[] = [
         `,
     },
     {
+        it: 'wraps a number array with a blank line but no trailing comma GitHub Issue #80',
+        code: `
+            const a = [1,
+            2,
+
+            3];
+        `,
+        expect: `
+            const a = [
+                1,
+                2,
+
+                3,
+            ];
+        `,
+    },
+    {
         it: 'keeps blank lines between number array elements with a line pattern GitHub Issue #80',
         code: `
             // ${nextLinePatternComment} 2
