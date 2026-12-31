@@ -3,7 +3,13 @@ import {awaitedBlockingMap, indent, log, logColors} from '@augment-vir/common';
 import {readPackageJson, runShellCommand} from '@augment-vir/node';
 import {calculateRelativeDate, createUtcFullDate, getNowInUtcTimezone, toTimestamp} from 'date-vir';
 import {resolve} from 'node:path';
-import {assertValidShape, defineShape, recordShape, unknownShape} from 'object-shape-tester';
+import {
+    assertValidShape,
+    defineShape,
+    parseJsonWithShape,
+    recordShape,
+    unknownShape,
+} from 'object-shape-tester';
 import semver from 'semver';
 
 const repoRootDirPath = resolve(import.meta.dirname, '..', '..');
@@ -104,9 +110,8 @@ async function runPrettierTests() {
                 const {stdout} = await runShellCommand('npm ls prettier --depth=0 --json', {
                     cwd: repoRootDirPath,
                 });
-                const installed: unknown = JSON.parse(stdout);
-                assertValidShape(
-                    installed,
+                const installed = parseJsonWithShape(
+                    stdout,
                     defineShape({
                         dependencies: {
                             prettier: {
