@@ -101,12 +101,26 @@ async function runPrettierTests() {
                     cwd: repoRootDirPath,
                     rejectOnError: true,
                 });
-                const {stdout} = await runShellCommand('npm ls prettier', {
+                const {stdout} = await runShellCommand('npm ls prettier --depth=0 --json', {
                     cwd: repoRootDirPath,
                 });
-                assert.hasValue(
-                    stdout,
-                    `└── prettier@${version}`,
+                const installed: unknown = JSON.parse(stdout);
+                assertValidShape(
+                    installed,
+                    defineShape({
+                        dependencies: {
+                            prettier: {
+                                version: '',
+                            },
+                        },
+                    }),
+                    {
+                        allowExtraKeys: true,
+                    },
+                );
+                assert.strictEquals(
+                    installed.dependencies.prettier.version,
+                    version,
                     `Prettier v${version} was not installed.`,
                 );
             } catch (error) {
