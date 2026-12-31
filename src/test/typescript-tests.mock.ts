@@ -1568,6 +1568,58 @@ export const typescriptTests: MultilineArrayTest[] = [
         `,
     },
     {
+        it: 'keeps a blank line between number array elements GitHub Issue #80',
+        code: `
+            const a = [
+                1,
+
+                2,
+            ];
+        `,
+    },
+    {
+        it: 'keeps a blank line before the last number array element GitHub Issue #80',
+        code: `
+            const a = [
+                1,
+                2,
+
+                3,
+            ];
+        `,
+    },
+    {
+        it: 'keeps blank lines between number array elements with a line pattern GitHub Issue #80',
+        code: `
+            // ${nextLinePatternComment} 2
+            const a = [
+                1, 2,
+
+                3, 4,
+
+                5,
+            ];
+        `,
+    },
+    {
+        it: 'drops a blank line in the middle of a number array line pattern row GitHub Issue #80',
+        code: `
+            // ${nextLinePatternComment} 2
+            const a = [
+                1,
+
+                2, 3, 4,
+            ];
+        `,
+        expect: `
+            // ${nextLinePatternComment} 2
+            const a = [
+                1, 2,
+                3, 4,
+            ];
+        `,
+    },
+    {
         it: 'original parser with single line object assignment',
         code: `
             const myVar: object = {a: 'where', b: 'everywhere'};

@@ -384,16 +384,19 @@ export function insertLinesIntoArray({
                                         );
                                     }
 
+                                    /**
+                                     * Prettier's `fill` (used for number arrays) separates elements
+                                     * that have a blank line between them with `[hardline,
+                                     * hardline]`, which nests the line one level deeper than
+                                     * usual.
+                                     */
+                                    /** The return type is annotated because this recurses. */
                                     function isCommaSibling(
                                         maybe: doc.builders.Doc | undefined,
-                                    ): maybe is
-                                        | doc.builders.DocCommand
-                                        | [doc.builders.DocCommand] {
+                                    ): boolean {
                                         return (
                                             (isDocCommand(maybe) && maybe.type === 'line') ||
-                                            (Array.isArray(maybe) &&
-                                                isDocCommand(maybe[0]) &&
-                                                maybe[0].type === 'line')
+                                            (Array.isArray(maybe) && isCommaSibling(maybe[0]))
                                         );
                                     }
 
@@ -420,15 +423,16 @@ export function insertLinesIntoArray({
                                         );
                                     }
 
-                                    if (!isCommaSibling(maybeCommaSibling)) {
+                                    if (
+                                        maybeCommaSibling == undefined ||
+                                        !isCommaSibling(maybeCommaSibling)
+                                    ) {
                                         throw new Error(
                                             `Found comma but its following sibling is not a line: ${stringify(
                                                 maybeCommaSibling,
                                             )}`,
                                         );
                                     }
-                                    const commaSibling = maybeCommaSibling;
-
                                     const currentLineCountIndex = lineIndex % lineCounts.length;
                                     const currentLineCount: number | undefined = lineCounts.length
                                         ? lineCounts[currentLineCountIndex]
@@ -451,12 +455,27 @@ export function insertLinesIntoArray({
                                                 breakingAfter: parentToMutate[siblingIndex - 1],
                                             });
                                         }
+                                        if (
+                                            Array.isArray(maybeCommaSibling) &&
+                                            Array.isArray(maybeCommaSibling[0])
+                                        ) {
+                                            /**
+                                             * Only replace the first of `[hardline, hardline]` so
+                                             * the blank line is kept, as it is for arrays printed
+                                             * with `group`. Mid-row, the whole pair is replaced
+                                             * below instead, so the row isn't split.
+                                             */
+                                            parentToMutate = maybeCommaSibling;
+                                            siblingIndex = 0;
+                                            maybeCommaSibling = maybeCommaSibling[0];
+                                        }
                                         parentToMutate[siblingIndex] =
                                             doc.builders.hardlineWithoutBreakParent;
                                     } else {
                                         parentToMutate[siblingIndex] = ' ';
                                         columnCount++;
                                     }
+                                    const commaSibling = maybeCommaSibling;
                                     undoMutations.push(() => {
                                         parentToMutate[siblingIndex] = commaSibling;
                                     });
